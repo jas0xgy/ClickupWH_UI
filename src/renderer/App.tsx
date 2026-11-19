@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { parseLogFile, filterLogs } from '@shared/logParser'
 import { LogEntry } from '@shared/types'
 import SearchBar from './components/SearchBar'
 import FilterPanel from './components/FilterPanel'
 import LogViewer from './components/LogViewer'
+import EventsViewer from './components/EventsViewer'
 import FileUploadArea from './components/FileUploadArea'
+import Tabs from './components/Tabs'
 import './App.css'
 
 function App() {
@@ -15,6 +17,13 @@ function App() {
   const [dateRange, setDateRange] = useState<{ start?: Date; end?: Date }>({})
   const [fileName, setFileName] = useState<string>('')
   const [loading, setLoading] = useState(false)
+  const [activeTab, setActiveTab] = useState('logs')
+
+  // Parse log file and extract events
+  const { events } = useMemo(() => {
+    const parsed = parseLogFile(logEntries.map(e => e.raw).join('\n'))
+    return { events: parsed.events }
+  }, [logEntries])
 
   // Listen for menu file open event
   useEffect(() => {
@@ -63,6 +72,11 @@ function App() {
     return Array.from(levels).sort()
   }, [logEntries])
 
+  const tabs = [
+    { id: 'logs', label: 'Logs' },
+    { id: 'events', label: `Events (${events.length})` },
+  ]
+
   return (
     <div className="app">
       <header className="app-header">
@@ -74,23 +88,33 @@ function App() {
         <FileUploadArea onFileLoad={handleFileLoad} onOpenClick={handleOpenFileClick} />
       ) : (
         <div className="app-content">
-          <aside className="sidebar">
-            <SearchBar value={searchText} onChange={setSearchText} />
-            <FilterPanel
-              levels={availableLevels}
-              selectedLevels={selectedLevels}
-              onLevelsChange={setSelectedLevels}
-              dateRange={dateRange}
-              onDateRangeChange={setDateRange}
-            />
-          </aside>
+          <Tabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
 
-          <main className="main-content">
-            <div className="results-info">
-              Showing {filteredEntries.length} of {logEntries.length} entries
-            </div>
-            <LogViewer entries={filteredEntries} loading={loading} />
-          </main>
+          {activeTab === 'logs' ? (
+            <>
+              <aside className="sidebar">
+                <SearchBar value={searchText} onChange={setSearchText} />
+                <FilterPanel
+                  levels={availableLevels}
+                  selectedLevels={selectedLevels}
+                  onLevelsChange={setSelectedLevels}
+                  dateRange={dateRange}
+                  onDateRangeChange={setDateRange}
+                />
+              </aside>
+
+              <main className="main-content">
+                <div className="results-info">
+                  Showing {filteredEntries.length} of {logEntries.length} entries
+                </div>
+                <LogViewer entries={filteredEntries} loading={loading} />
+              </main>
+            </>
+          ) : (
+            <main className="main-content">
+              <EventsViewer events={events} loading={loading} />
+            </main>
+          )}
         </div>
       )}
     </div>

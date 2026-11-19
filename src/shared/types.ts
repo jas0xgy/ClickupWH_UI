@@ -6,8 +6,19 @@ export interface LogEntry {
   raw: string;
 }
 
+export interface ParsedEvent {
+  timestamp: Date;
+  event: string;
+  taskId?: string;
+  webhookId?: string;
+  user?: string;
+  changes?: unknown[];
+  raw: LogEntry;
+}
+
 export interface ParsedLog {
   entries: LogEntry[];
+  events: ParsedEvent[];
   total: number;
 }
 
@@ -19,4 +30,16 @@ export interface FilterCriteria {
     end: Date;
   };
   tags?: string[];
+}
+
+export interface EventFilterCriteria {
+  searchText?: string;
+  user?: string;
+  taskId?: string;
+  webhookId?: string;
+  eventType?: string;
+  dateRange?: {
+    start: Date;
+    end: Date;
+  };
 }

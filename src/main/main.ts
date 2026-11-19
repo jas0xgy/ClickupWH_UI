@@ -1,10 +1,8 @@
 import { app, BrowserWindow, Menu, ipcMain, dialog } from 'electron'
-import { createRequire } from 'module'
 import { fileURLToPath } from 'url'
 import path from 'path'
 import fs from 'fs'
 
-const require = createRequire(import.meta.url)
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 let mainWindow: BrowserWindow | null

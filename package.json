@@ -5,16 +5,14 @@
   "main": "dist/main/main.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && tsc -p tsconfig.json",
-    "build:main": "tsc src/main/main.ts --target ES2020 --module commonjs --outDir dist --lib ES2020",
+    "build": "vite build && npx tsc src/main/main.ts --target ES2020 --module es2020 --outDir dist --lib ES2020 --skipLibCheck --ignoreConfig && npx tsc src/main/preload.ts --target ES2020 --module es2020 --outDir dist --lib ES2020 --skipLibCheck --ignoreConfig",
     "preview": "vite preview",
     "start": "electron .",
-    "dev:electron": "electron . &"
+    "dev:electron": "electron ."
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module",
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/react": "^18.3.31",

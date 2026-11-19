@@ -2,7 +2,10 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
+const __dirname = import.meta.dirname
+
 export default defineConfig({
+  root: 'src/renderer',
   plugins: [react()],
   resolve: {
     alias: {
@@ -12,7 +15,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'dist/renderer',
+    outDir: '../../dist/renderer',
     emptyOutDir: true,
   },
   server: {
