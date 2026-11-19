@@ -1,0 +1,9 @@
+.file-upload-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-content {
+  text-align: center;
+}

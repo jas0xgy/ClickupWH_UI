@@ -1,0 +1,31 @@
+{
+  "name": "clickupwh_ui",
+  "version": "1.0.0",
+  "description": "ClickUp Webhook Log Viewer - A UX app for viewing and filtering JSON logs",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc -p tsconfig.json",
+    "build:main": "tsc src/main/main.ts --target ES2020 --module commonjs --outDir dist --lib ES2020",
+    "preview": "vite preview",
+    "start": "electron .",
+    "dev:electron": "electron . &"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.4.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
