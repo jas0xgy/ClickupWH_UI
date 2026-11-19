@@ -9,7 +9,37 @@ npm install
 ```
 
 ### 2. Development Mode
-Open two terminals:
+Double-click `start-dev.bat` in the project folder, or run:
+
+```bat
+start-dev.bat
+```
+
+This starts the Vite dev server, compiles Electron, and opens the app in one terminal.
+Keep that terminal open while using the app. Closing the app also stops the server
+started by the launcher.
+
+By default, the launcher does not kill existing processes. Use these options
+from a terminal in the project folder:
+
+```bat
+start-dev.bat --help
+start-dev.bat --kill
+start-dev.bat --restart
+```
+
+`--kill` stops this project's launcher, Vite server, Electron app, and their child
+processes without starting anything. `--restart` stops them, rebuilds Electron,
+and launches the updated app. Unsaved app state is lost when processes are stopped.
+The cleanup identifies this project by its full script and Electron executable
+paths; it does not kill all Node/Electron processes or whatever owns port 5173.
+
+If port 5173 is occupied by something unrelated, startup reports an error; close
+that process separately. Electron allows only one app instance and focuses the
+existing window if another instance is launched. The kill/restart options require
+Windows PowerShell and the same permissions as the processes being stopped.
+
+Alternatively, open two terminals:
 
 **Terminal 1** - Start Vite dev server:
 ```bash
@@ -20,6 +50,8 @@ npm run dev
 ```bash
 npm run dev:electron
 ```
+
+This compiles the Electron main and preload processes and connects the app to the Vite server on port 5173.
 
 You should see the app launch with a file upload screen.
 
@@ -88,7 +120,7 @@ This creates optimized bundles in the `dist/` folder.
 - Clear Electron cache: Delete `%APPDATA%\Electron`
 
 ### File dialog not appearing
-- Make sure you're running in both dev mode and dev:electron in separate terminals
+- Start with `start-dev.bat`, or run both `dev` and `dev:electron` in separate terminals
 - Check if Windows Defender is blocking file dialog
 
 ### Parsing issues

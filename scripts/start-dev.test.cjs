@@ -1,0 +1,114 @@
+const assert = require('node:assert/strict')
+const { spawn, spawnSync } = require('node:child_process')
+const { once } = require('node:events')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const test = require('node:test')
+
+const launcher = path.join(__dirname, 'start-dev.cjs')
+
+test('help works without starting the app, including from another directory', () => {
+  for (const option of ['--help', '-h', '/?']) {
+    const result = spawnSync(process.execPath, [launcher, option], {
+      cwd: os.tmpdir(),
+      encoding: 'utf8',
+      timeout: 10000,
+    })
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /--kill/)
+    assert.match(result.stdout, /--restart/)
+  }
+})
+
+test('invalid or extra options fail before starting anything', () => {
+  for (const args of [['--unknown'], ['--kill', '--restart']]) {
+    const result = spawnSync(process.execPath, [launcher, ...args], {
+      encoding: 'utf8',
+      timeout: 10000,
+    })
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /Unknown option/)
+  }
+})
+
+test('cleanup stops only project processes and their children', {
+  skip: process.platform !== 'win32',
+  timeout: 90000,
+}, async (t) => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'clickup launcher test '))
+  const project = path.join(fixture, 'project')
+  const sibling = path.join(fixture, 'project-other')
+  const children = []
+  let descendantPid
+  t.after(async () => {
+    for (const child of children) {
+      if (child.exitCode === null && child.signalCode === null) {
+        const exited = once(child, 'exit')
+        child.kill()
+        await exited
+      }
+    }
+    if (descendantPid) {
+      try {
+        process.kill(descendantPid)
+      } catch (error) {
+        if (error.code !== 'ESRCH') throw error
+      }
+    }
+    fs.rmSync(fixture, { recursive: true })
+  })
+
+  const source = `const { spawn } = require('node:child_process')
+if (process.argv.includes('--child')) {
+  const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'])
+  console.log(child.pid)
+} else {
+  console.log('ready')
+}
+setInterval(() => {}, 1000)
+`
+  async function runScript(root, relative, args = []) {
+    const script = path.join(root, relative)
+    fs.mkdirSync(path.dirname(script), { recursive: true })
+    fs.writeFileSync(script, source)
+    const child = spawn(process.execPath, [script, ...args], { stdio: ['ignore', 'pipe', 'pipe'] })
+    children.push(child)
+    const [output] = await once(child.stdout, 'data')
+    return { child, output: output.toString().trim() }
+  }
+
+  const managed = await runScript(project, 'scripts\\start-dev.cjs', ['--child'])
+  descendantPid = Number(managed.output)
+  assert.ok(Number.isInteger(descendantPid) && descendantPid > 0)
+  const vite = await runScript(project, 'node_modules\\vite\\bin\\vite.js')
+  const unrelated = await runScript(sibling, 'scripts\\start-dev.cjs')
+  const otherScript = await runScript(project, 'scripts\\unrelated.cjs')
+
+  function cleanup(exclude = process.pid) {
+    return spawnSync('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
+      '-File', path.join(__dirname, 'stop-dev.ps1'),
+      '-ProjectRoot', project, '-ExcludeProcessId', String(exclude),
+    ], { encoding: 'utf8', timeout: 30000 })
+  }
+
+  const result = cleanup()
+  assert.equal(result.status, 0, result.error ? String(result.error) : result.stderr)
+  for (const child of [managed.child, vite.child]) {
+    if (child.exitCode === null && child.signalCode === null) await once(child, 'exit')
+  }
+  assert.throws(() => process.kill(descendantPid, 0), { code: 'ESRCH' })
+  descendantPid = undefined
+  assert.doesNotThrow(() => process.kill(unrelated.child.pid, 0))
+  assert.doesNotThrow(() => process.kill(otherScript.child.pid, 0))
+
+  const empty = cleanup()
+  assert.equal(empty.status, 0, empty.stderr)
+  assert.match(empty.stdout, /No running development processes/)
+
+  const excluded = await runScript(project, 'scripts\\start-dev.cjs')
+  const excludeResult = cleanup(excluded.child.pid)
+  assert.equal(excludeResult.status, 0, excludeResult.stderr)
+  assert.doesNotThrow(() => process.kill(excluded.child.pid, 0))
+})

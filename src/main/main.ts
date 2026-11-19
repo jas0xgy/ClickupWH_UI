@@ -1,9 +1,6 @@
 import { app, BrowserWindow, Menu, ipcMain, dialog } from 'electron'
-import { fileURLToPath } from 'url'
 import path from 'path'
 import fs from 'fs'
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 let mainWindow: BrowserWindow | null
 
@@ -22,7 +19,7 @@ const createWindow = () => {
   if (isDev) {
     mainWindow.loadURL(isDev)
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'))
+    mainWindow.loadFile(path.join(__dirname, 'renderer/index.html'))
   }
 
   if (process.env.DEBUG) {
@@ -77,7 +74,18 @@ ipcMain.handle('save-file', async (_event, content: string, filters?: Record<str
   }
 })
 
-app.on('ready', createWindow)
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore()
+      mainWindow.show()
+      mainWindow.focus()
+    }
+  })
+  app.on('ready', createWindow)
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
