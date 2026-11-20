@@ -20,8 +20,8 @@ export function parseLogFile(content: string): ParsedLog {
   }
 
   return {
-    entries,
-    events,
+    entries: entries.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
+    events: events.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
     total: entries.length,
   }
 }

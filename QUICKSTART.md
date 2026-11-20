@@ -61,6 +61,12 @@ You should see the app launch with a file upload screen.
 3. The app will load and display ~18 log entries
 4. Try searching, filtering by level, or adjusting the date range
 
+Logs and events appear newest-first, regardless of their order in the file.
+After successfully browsing to a log file, the app remembers its directory for
+the next Open Log File dialog, including after a restart. It does not automatically
+reopen the previous file. A missing or invalid saved directory falls back to the
+system file-picker location and is reported in the Electron terminal.
+
 ## 🎯 Features to Try
 
 ### Search

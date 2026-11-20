@@ -1,6 +1,7 @@
 import { app, BrowserWindow, Menu, ipcMain, dialog } from 'electron'
 import path from 'path'
 import fs from 'fs'
+import { readLastLogDirectory, saveLastLogDirectory } from './logDirectory'
 
 let mainWindow: BrowserWindow | null
 
@@ -30,7 +31,9 @@ const createWindow = () => {
 ipcMain.handle('open-file', async () => {
   if (!mainWindow) return null
 
+  const settingsPath = path.join(app.getPath('userData'), 'log-directory.json')
   const result = await dialog.showOpenDialog(mainWindow, {
+    defaultPath: readLastLogDirectory(settingsPath),
     properties: ['openFile'],
     filters: [
       { name: 'Log Files', extensions: ['log', 'txt', 'json'] },
@@ -45,6 +48,7 @@ ipcMain.handle('open-file', async () => {
   try {
     const filePath = result.filePaths[0]
     const content = fs.readFileSync(filePath, 'utf-8')
+    saveLastLogDirectory(settingsPath, filePath)
     return {
       path: filePath,
       content,
