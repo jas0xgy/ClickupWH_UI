@@ -16,6 +16,8 @@ $scriptPaths = @(
 $patterns = @($scriptPaths | ForEach-Object {
     '(^|[\s"])' + [regex]::Escape($_) + '(?=[\s"]|$)'
 })
+$patterns += '(^|[\s"])' + [regex]::Escape($ProjectRoot) +
+    '\\node_modules\\\.bin\\+\.\.\\vite\\bin\\vite\.js(?=[\s"]|$)'
 $processes = @(Get-CimInstance Win32_Process)
 $selected = @{}
 

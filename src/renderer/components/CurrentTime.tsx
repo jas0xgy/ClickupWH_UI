@@ -9,15 +9,17 @@ export default function CurrentTime() {
   }, [])
 
   const timestamp = now.toISOString()
-  const local = now.toLocaleString(undefined, {
+  const format: Intl.DateTimeFormatOptions = {
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit',
     hour12: false, timeZoneName: 'shortOffset',
-  })
+  }
+  const local = now.toLocaleString(undefined, format)
+  const zulu = now.toLocaleString(undefined, { ...format, timeZone: 'UTC' })
 
   return (
     <div className="current-time">
-      <div><span>Zulu (UTC): </span><time dateTime={timestamp}>{timestamp.slice(0, 19)}Z</time></div>
+      <div><span>Zulu (UTC): </span><time dateTime={timestamp}>{zulu}</time></div>
       <div><span>Local: </span><time dateTime={timestamp}>{local}</time></div>
     </div>
   )

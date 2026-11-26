@@ -50,6 +50,10 @@ npm install
 
 ### Development
 
+Outside VS Code, double-click `start-dev.bat` in the project folder. It starts its own Vite server, rebuilds Electron, and opens the app. If port 5173 is busy, it automatically selects an available port and connects Electron to that server. Leave the launcher window open; closing the app stops its launcher-owned server.
+
+From a terminal, use `start-dev.bat --restart` to stop this project's existing development processes and launch a fresh instance, or `start-dev.bat --kill` to stop them without restarting. Other projects' servers are left alone.
+
 ```bash
 # Run the Vite dev server
 npm run dev
@@ -57,6 +61,8 @@ npm run dev
 # In another terminal, start the Electron app
 npm run dev:electron
 ```
+
+When starting the two processes manually, `npm run dev:electron` defaults to `http://localhost:5173`. If Vite selects another port, set `VITE_DEV_SERVER_URL` to the URL printed by Vite before starting Electron. The batch launcher handles this automatically.
 
 ### Building
 
@@ -76,11 +82,11 @@ npm start
 4. **Date Range**: Set start and end dates to narrow down results
 5. **Expand Entries**: Click on any log entry to view detailed JSON data
 
-Use **File > Open Log File** (or **Ctrl+O**) to load a different file; its contents replace the currently displayed logs and events. Canceling the picker leaves the current file unchanged.
+Use **File > Open Log File** (or **Ctrl+O**) to load a different file; its contents replace the currently displayed logs and events. The header shows `Log Viewer: <filename>` on the left. Canceling the picker leaves the current file unchanged.
 
 ### Datetime convention
 
-Log/event timestamps and health-check timestamps use ISO 8601 UTC with a `Z` suffix (Zulu). Both log and event date filters interpret entered dates and times as UTC, not local time. The header displays the current **Zulu (UTC)** and **Local** datetime together, updating every second; local time includes its UTC offset and is for display only.
+Log/event timestamps and health-check timestamps use ISO 8601 UTC with a `Z` suffix (Zulu). Both log and event date filters interpret entered dates and times as UTC, not local time. The header displays the current **Zulu (UTC)** and **Local** datetime together in the same date/time format, updating every second; both include timezone offsets, and local time is for display only.
 
 This viewer does not generate log filenames or rotate server logs, and it leaves source files unchanged. UTC-based filenames and rotation boundaries must be configured in the server that writes the logs. An existing locally dated log file may therefore still contain entries spanning two UTC calendar dates.
 

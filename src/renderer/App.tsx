@@ -82,9 +82,8 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Log Viewer</h1>
+        <h1 title={fileName || undefined}>Log Viewer{fileName ? `: ${fileName}` : ''}</h1>
         <div className="header-status">
-          {fileName && <span className="file-name">{fileName}</span>}
           <CurrentTime />
           <HealthMonitor />
         </div>

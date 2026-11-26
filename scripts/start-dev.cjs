@@ -35,8 +35,8 @@ async function start() {
   --restart    Stop this project's processes, rebuild, and start again.
   --help       Show this help (also -h or /?).
 
-Other projects' processes are not stopped. An unrelated process using port
-5173 must be closed separately. Close the app to stop its launcher-owned server.`)
+Other projects' processes are not stopped. If port 5173 is occupied, an available
+port is selected automatically. Close the app to stop its launcher-owned server.`)
     return
   }
   if (option === '--kill' || option === '--restart') {
@@ -58,7 +58,7 @@ Other projects' processes are not stopped. An unrelated process using port
 
   const { createServer } = await import('vite')
   server = await createServer({
-    server: { port: 5173, strictPort: true },
+    server: { port: 5173, strictPort: false },
   })
   await server.listen()
   if (stopping) {
@@ -66,6 +66,10 @@ Other projects' processes are not stopped. An unrelated process using port
     return
   }
   server.printUrls()
+  const serverUrl = server.resolvedUrls?.local[0]
+  if (!serverUrl) {
+    throw new Error('Vite did not provide a local URL for the app.')
+  }
 
   await new Promise((resolve, reject) => {
     build = spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'npm run build:electron'], {
@@ -79,6 +83,7 @@ Other projects' processes are not stopped. An unrelated process using port
   })
   if (stopping) return
 
+  process.env.VITE_DEV_SERVER_URL = serverUrl
   electron = require('./dev-electron.cjs')
   electron.once('error', () => void stop(1))
   electron.once('exit', (code) => void stop(code === null ? 1 : code))
