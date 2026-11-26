@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { ParsedEvent, EventFilterCriteria } from '@shared/types'
 import { filterEvents } from '@shared/logParser'
+import { parseUtcDateTimeInput } from '@shared/dateTime'
 import './EventsViewer.css'
 
 interface EventsViewerProps {
@@ -135,14 +136,15 @@ function EventsViewer({ events, loading }: EventsViewerProps) {
         </div>
 
         <div className="filter-group">
-          <label>Start Date</label>
+          <label htmlFor="event-start-date">Start Date (Zulu / UTC)</label>
           <input
             type="datetime-local"
+            id="event-start-date"
             value={dateRange.start ? dateRange.start.toISOString().slice(0, 16) : ''}
             onChange={e =>
               setDateRange({
                 ...dateRange,
-                start: e.target.value ? new Date(e.target.value) : undefined,
+                start: parseUtcDateTimeInput(e.target.value),
               })
             }
             className="filter-input"
@@ -150,14 +152,15 @@ function EventsViewer({ events, loading }: EventsViewerProps) {
         </div>
 
         <div className="filter-group">
-          <label>End Date</label>
+          <label htmlFor="event-end-date">End Date (Zulu / UTC)</label>
           <input
             type="datetime-local"
+            id="event-end-date"
             value={dateRange.end ? dateRange.end.toISOString().slice(0, 16) : ''}
             onChange={e =>
               setDateRange({
                 ...dateRange,
-                end: e.target.value ? new Date(e.target.value) : undefined,
+                end: parseUtcDateTimeInput(e.target.value),
               })
             }
             className="filter-input"

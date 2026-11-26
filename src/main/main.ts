@@ -2,8 +2,15 @@ import { app, BrowserWindow, Menu, ipcMain, dialog } from 'electron'
 import path from 'path'
 import fs from 'fs'
 import { readLastLogDirectory, saveLastLogDirectory } from './logDirectory'
+import { createHealthMonitor } from './healthMonitor'
 
 let mainWindow: BrowserWindow | null
+
+const healthMonitor = createHealthMonitor((status) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('health-status', status)
+  }
+})
 
 const createWindow = () => {
   mainWindow = new BrowserWindow({
@@ -27,6 +34,8 @@ const createWindow = () => {
     mainWindow.webContents.openDevTools()
   }
 }
+
+ipcMain.handle('get-health-status', () => healthMonitor.getStatus())
 
 ipcMain.handle('open-file', async () => {
   if (!mainWindow) return null
@@ -89,7 +98,10 @@ if (!app.requestSingleInstanceLock()) {
     }
   })
   app.on('ready', createWindow)
+  app.on('ready', () => healthMonitor.start())
 }
+
+app.on('before-quit', () => healthMonitor.stop())
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {

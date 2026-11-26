@@ -1,3 +1,52 @@
-.app-css {
-  /* Placeholder for App-specific styles */
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  margin-left: 16px;
+}
+
+.header-status .file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.current-time span {
+  font-weight: 600;
+}
+
+.health-monitor {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: #9ca3af;
+}
+
+.health-monitor--healthy {
+  background: #22c55e;
+}
+
+.health-monitor--unhealthy {
+  background: #ef4444;
+}
+
+.health-monitor--checking {
+  animation: health-check 500ms steps(1, end) infinite;
+}
+
+@keyframes health-check {
+  0%, 100% { background: #facc15; }
+  50% { background: #22c55e; }
 }

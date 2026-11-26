@@ -7,6 +7,8 @@ import LogViewer from './components/LogViewer'
 import EventsViewer from './components/EventsViewer'
 import FileUploadArea from './components/FileUploadArea'
 import Tabs from './components/Tabs'
+import HealthMonitor from './components/HealthMonitor'
+import CurrentTime from './components/CurrentTime'
 import './App.css'
 
 function App() {
@@ -81,7 +83,11 @@ function App() {
     <div className="app">
       <header className="app-header">
         <h1>Log Viewer</h1>
-        {fileName && <span className="file-name">{fileName}</span>}
+        <div className="header-status">
+          {fileName && <span className="file-name">{fileName}</span>}
+          <CurrentTime />
+          <HealthMonitor />
+        </div>
       </header>
 
       {logEntries.length === 0 ? (

@@ -11,6 +11,7 @@ A modern desktop application for viewing, searching, and filtering JSON log file
 - 👁️ **Detailed View**: Expand entries to view associated JSON data
 - 🎨 **Color-Coded Levels**: Visual distinction between log levels
 - ☁️ **Cloud Support**: Future support for cloud-based log files
+- **Server Health**: A top-right circle monitors `http://localhost:3000/health` on startup and every 15 minutes while the desktop app is running, including when minimized. Green means HTTP 2xx; red means another status, a connection error, or a 10-second timeout. During checks it alternates yellow/green every 250 ms for at least 5 seconds, continuing until the request finishes. Hover or focus the circle for status and the last-check time.
 
 ## Tech Stack
 
@@ -74,6 +75,14 @@ npm start
 3. **Filter by Level**: Check/uncheck log levels in the filter panel
 4. **Date Range**: Set start and end dates to narrow down results
 5. **Expand Entries**: Click on any log entry to view detailed JSON data
+
+Use **File > Open Log File** (or **Ctrl+O**) to load a different file; its contents replace the currently displayed logs and events. Canceling the picker leaves the current file unchanged.
+
+### Datetime convention
+
+Log/event timestamps and health-check timestamps use ISO 8601 UTC with a `Z` suffix (Zulu). Both log and event date filters interpret entered dates and times as UTC, not local time. The header displays the current **Zulu (UTC)** and **Local** datetime together, updating every second; local time includes its UTC offset and is for display only.
+
+This viewer does not generate log filenames or rotate server logs, and it leaves source files unchanged. UTC-based filenames and rotation boundaries must be configured in the server that writes the logs. An existing locally dated log file may therefore still contain entries spanning two UTC calendar dates.
 
 ## Log File Format
 

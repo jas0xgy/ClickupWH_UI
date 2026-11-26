@@ -1,4 +1,5 @@
 import React from 'react'
+import { parseUtcDateTimeInput } from '@shared/dateTime'
 import './FilterPanel.css'
 
 interface FilterPanelProps {
@@ -26,14 +27,14 @@ function FilterPanel({
   const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onDateRangeChange({
       ...dateRange,
-      start: e.target.value ? new Date(e.target.value) : undefined,
+      start: parseUtcDateTimeInput(e.target.value),
     })
   }
 
   const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onDateRangeChange({
       ...dateRange,
-      end: e.target.value ? new Date(e.target.value) : undefined,
+      end: parseUtcDateTimeInput(e.target.value),
     })
   }
 
@@ -56,10 +57,11 @@ function FilterPanel({
       </div>
 
       <div className="filter-section">
-        <h3>Date Range</h3>
+        <h3>Date Range (Zulu / UTC)</h3>
         <div className="date-inputs">
           <input
             type="datetime-local"
+            aria-label="Start date (Zulu / UTC)"
             value={dateRange.start ? dateRange.start.toISOString().slice(0, 16) : ''}
             onChange={handleStartDateChange}
             placeholder="Start date"
@@ -67,6 +69,7 @@ function FilterPanel({
           />
           <input
             type="datetime-local"
+            aria-label="End date (Zulu / UTC)"
             value={dateRange.end ? dateRange.end.toISOString().slice(0, 16) : ''}
             onChange={handleEndDateChange}
             placeholder="End date"
